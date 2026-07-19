@@ -1,0 +1,695 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker HABITATE</title>
+<style>
+  :root{
+    --ink:#15131f;
+    --ink-soft:#231f31;
+    --gold:#c8a24a;
+    --gold-lt:#e6c878;
+    --crimson:#9b1d2e;
+    --paper:#f4efe6;
+    --paper-2:#faf6ee;
+    --line:#d8cdb8;
+    --gray:#6b6b6b;
+    --ok:#2f6b46;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font:400 16px/1.5 Georgia,'Times New Roman',serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- header ---------- */
+  header{background:var(--ink);color:var(--paper);padding:22px 0 18px;margin-bottom:22px}
+  .hd{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+  .brand h1{margin:0;font-size:23px;letter-spacing:.14em;font-weight:700}
+  .brand p{margin:5px 0 0;font-size:12.5px;color:var(--gold-lt);font-style:italic;letter-spacing:.02em}
+  .idbox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font:600 9.5px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .field input,.field select{
+    background:transparent;border:0;border-bottom:1.5px solid #4a4459;color:var(--paper);
+    font:400 14.5px Georgia,serif;padding:4px 2px;min-width:130px
+  }
+  .field input:focus,.field select:focus{outline:none;border-bottom-color:var(--gold)}
+  .field select option{background:var(--ink)}
+
+  /* ---------- dashboard ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--paper-2);border:1.5px solid var(--line);padding:12px 14px;position:relative;overflow:hidden}
+  .stat .k{font:600 9.5px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+  .stat .v{font-size:31px;font-weight:700;line-height:1;letter-spacing:-.01em}
+  .stat .s{font:400 11.5px/1.3 system-ui,sans-serif;color:var(--gray);margin-top:5px}
+  .stat.hero{background:var(--ink);border-color:var(--ink)}
+  .stat.hero .v{color:var(--gold-lt)}
+  .stat.hero .s{color:#9b93ab}
+
+  /* ---------- rule strip ---------- */
+  .rule{
+    display:flex;gap:10px;align-items:flex-start;
+    border-left:3px solid var(--crimson);background:var(--paper-2);
+    padding:10px 14px;margin-bottom:20px;font-size:13.5px;font-style:italic;color:#3a3548
+  }
+  .rule b{font-style:normal}
+
+  /* ---------- instrucciones ---------- */
+  details.howto{border:1.5px solid var(--line);background:var(--paper-2);margin-bottom:20px}
+  details.howto summary{
+    list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;
+    font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)
+  }
+  details.howto summary::-webkit-details-marker{display:none}
+  details.howto summary::after{content:'+';margin-left:auto;font-size:16px;color:var(--gray);font-weight:400}
+  details.howto[open] summary::after{content:'–'}
+  details.howto summary:hover{background:#f0e9dc}
+  details.howto summary:focus-visible{outline:2px solid var(--crimson);outline-offset:-2px}
+  .howto-body{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .howto-body ol{margin:14px 0 0;padding-left:0;list-style:none;counter-reset:step}
+  .howto-body li{
+    counter-increment:step;position:relative;padding-left:38px;margin-bottom:11px;
+    font-size:14.5px;line-height:1.5
+  }
+  .howto-body li::before{
+    content:counter(step);position:absolute;left:0;top:1px;width:24px;height:24px;
+    border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);
+    font:600 11.5px/21px system-ui,sans-serif;text-align:center
+  }
+  .howto-body li b{color:var(--ink)}
+  .howto-note{
+    margin:16px 0 0;padding:11px 14px;background:var(--ink);color:var(--paper);
+    font-size:13.5px;font-style:italic;line-height:1.5
+  }
+  .howto-note b{color:var(--gold-lt);font-style:normal}
+
+  /* ---------- grid ---------- */
+  .gridwrap{border:1.5px solid var(--line);background:var(--paper-2);overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:760px}
+  th,td{border:1px solid var(--line);padding:0}
+  thead th{background:var(--ink);color:var(--paper);font:600 10px/1 system-ui,sans-serif;letter-spacing:.05em;padding:8px 4px;position:sticky;top:0;z-index:3}
+  th.hcol{text-align:left;padding-left:12px;letter-spacing:.13em;text-transform:uppercase;min-width:200px;left:0;z-index:4}
+  th.mtcol{width:56px;font-size:9px;letter-spacing:.1em;left:200px;z-index:4}
+  th.dcol{width:30px;font-size:10.5px;font-weight:600}
+  th.dcol.wknd{background:var(--ink-soft)}
+  th.dcol.today{background:var(--crimson)}
+  th.mcol{width:52px;font-size:9px;letter-spacing:.1em}
+
+  td.hname{
+    background:var(--paper-2);padding:0;position:sticky;left:0;z-index:2;min-width:200px;
+    border-right:1.5px solid var(--line)
+  }
+  td.hname .row{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 12px}
+  td.hname input{
+    flex:1;background:transparent;border:0;font:400 13.5px Georgia,serif;color:var(--ink);padding:3px 0;min-width:0
+  }
+  td.hname input:focus{outline:none;border-bottom:1px solid var(--gold)}
+  td.hname input::placeholder{color:#a89e8c;font-style:italic}
+  td.meta{
+    background:var(--paper-2);position:sticky;left:200px;z-index:2;width:56px;
+    border-right:1.5px solid var(--line);padding:0;text-align:center
+  }
+  td.meta input{
+    width:100%;background:transparent;border:0;text-align:center;
+    font:600 13px/1 system-ui,sans-serif;color:#1f4e9c;padding:8px 2px
+  }
+  td.meta input:focus{outline:none;background:#e9dfc9}
+  td.meta input::-webkit-outer-spin-button,
+  td.meta input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  td.meta input[type=number]{-moz-appearance:textfield}
+  .del{
+    border:0;background:transparent;color:#b9b0a0;cursor:pointer;font:600 15px/1 system-ui,sans-serif;
+    padding:2px 5px;border-radius:3px;flex:none;opacity:0;transition:opacity .15s
+  }
+  tr:hover .del,.del:focus{opacity:1}
+  .del:hover{color:var(--crimson);background:#f0e2e2}
+
+  /* the vote cell — signature element */
+  td.cell{padding:0;text-align:center}
+  td.cell.wknd{background:#efe8db}
+  td.cell.today{box-shadow:inset 0 0 0 2px var(--crimson)}
+  .vote{
+    -webkit-appearance:none;appearance:none;border:0;background:transparent;
+    width:100%;height:30px;cursor:pointer;display:block;position:relative;padding:0
+  }
+  .vote:focus-visible{outline:2px solid var(--crimson);outline-offset:-2px}
+  .vote span{
+    position:absolute;inset:4px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font:700 13px/1 Georgia,serif;color:transparent;
+    background:transparent;border:1px solid transparent;
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1),background .16s,color .16s
+  }
+  .vote:hover span{background:#e9dfc9;border-color:var(--line)}
+  .vote[aria-pressed="true"] span{
+    background:var(--gold);color:#2b2413;border-color:#a8873a;
+    box-shadow:0 1px 0 #a8873a inset
+  }
+  .vote[aria-pressed="true"]:hover span{background:var(--gold-lt)}
+  .stamp{animation:stamp .3s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes stamp{0%{transform:scale(.55)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+  td.metric{
+    text-align:center;font:600 12.5px/1 system-ui,sans-serif;color:var(--ink);
+    background:#f0e9dc;padding:6px 2px;white-space:nowrap
+  }
+  td.metric.pct{font-weight:400;color:var(--gray)}
+
+  tr.dayrow td{background:var(--ink);border-color:#2e2940;padding:0}
+  tr.dayrow td.lbl{
+    color:var(--gold);font:600 9.5px/1 system-ui,sans-serif;letter-spacing:.12em;
+    text-transform:uppercase;padding:7px 12px;text-align:left;position:sticky;left:0;z-index:2
+  }
+  tr.dayrow td.lbl2{background:var(--ink);position:sticky;left:200px;z-index:2}
+  .bar{height:26px;display:flex;align-items:flex-end;justify-content:center;padding:0 5px 3px}
+  .bar i{display:block;width:100%;background:var(--gold);min-height:2px;border-radius:1px 1px 0 0}
+  .bar.miss i{background:var(--crimson);opacity:.85}
+  .bar.empty i{background:#3a3450}
+
+  /* ---------- compound curve ---------- */
+  .compound{margin-top:24px;border:1.5px solid var(--line);background:var(--paper-2);padding:16px 18px 10px}
+  .compound h2{margin:0;font-size:15px;letter-spacing:.02em}
+  .compound p{margin:4px 0 12px;font:400 12.5px/1.45 system-ui,sans-serif;color:var(--gray)}
+  .compound svg{width:100%;height:120px;display:block;overflow:visible}
+
+  /* ---------- actions ---------- */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  button.btn{
+    font:600 11px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    padding:11px 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    cursor:pointer;transition:background .15s,color .15s
+  }
+  button.btn:hover{background:var(--ink);color:var(--paper)}
+  button.btn.gold{border-color:var(--gold);background:var(--gold);color:#2b2413}
+  button.btn.gold:hover{background:var(--gold-lt)}
+  button.btn.quiet{border-color:var(--line);color:var(--gray)}
+  button.btn.quiet:hover{background:var(--line);color:var(--ink)}
+  .saved{font:400 12px/1 system-ui,sans-serif;color:var(--ok);opacity:0;transition:opacity .3s;margin-left:2px}
+  .saved.on{opacity:1}
+  .tip{
+    margin:14px 0 0;border-left:3px solid var(--gold);background:var(--paper-2);
+    padding:12px 16px;font:400 13.5px/1.55 system-ui,sans-serif;color:#3a3548
+  }
+  .tip b{color:var(--ink)}
+  .tip .warn{color:var(--crimson);font-weight:600}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+  footer p{margin:0;font-size:14px;font-style:italic;color:#4a4458}
+  footer small{display:block;margin-top:7px;font:400 11px system-ui,sans-serif;color:var(--gray);font-style:normal}
+
+  @media (max-width:720px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat .v{font-size:26px}
+    .brand h1{font-size:19px}
+    .hd{align-items:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{
+    header{background:#fff;color:#000;border-bottom:2px solid #000}
+    .brand p{color:#555}.field input,.field select{color:#000;border-bottom-color:#999}
+    .actions,.del{display:none}
+    .gridwrap{overflow:visible}
+    thead th,tr.dayrow td{background:#eee!important;color:#000!important}
+    .vote[aria-pressed="true"] span{background:#c8a24a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+
+<header>
+  <div class="hd">
+    <div class="brand">
+      <h1>MÉTODO HABITATE</h1>
+      <p>Cada X es un voto por la persona en la que te estás convirtiendo.</p>
+    </div>
+    <div class="idbox">
+      <div class="field">
+        <label for="client">Cliente</label>
+        <input id="client" placeholder="Tu nombre" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="month">Mes</label>
+        <input id="month" type="month">
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat hero"><div class="k">Votos del mes</div><div class="v" id="s-votes">0</div><div class="s" id="s-votes-sub">Empieza hoy</div></div>
+    <div class="stat"><div class="k">Cumplimiento</div><div class="v" id="s-pct">0%</div><div class="s" id="s-pct-sub">del mínimo comprometido</div></div>
+    <div class="stat"><div class="k">Racha actual</div><div class="v" id="s-streak">0</div><div class="s" id="s-streak-sub">días seguidos</div></div>
+    <div class="stat"><div class="k">Mejor racha</div><div class="v" id="s-best">0</div><div class="s">tu récord del mes</div></div>
+  </div>
+
+  <div class="rule">
+    <span>⚑</span>
+    <div><b>La regla:</b> nunca dos días seguidos en blanco. Marca al cumplir el <b>mínimo</b> —
+    hacer más es bonus, el mínimo es la victoria. Un día fallado es un dato; dos seguidos es el inicio de la identidad vieja.</div>
+  </div>
+
+  <details class="howto" id="howto">
+    <summary>Cómo usar tu tracker</summary>
+    <div class="howto-body">
+      <ol>
+        <li>Escribe tu <b>nombre</b> y comprueba que el <b>mes</b> sea el correcto. Cada mes guarda su propio registro: puedes cambiar de mes cuando quieras y tu historial anterior sigue ahí.</li>
+        <li>Tus <b>cuatro hábitos del método</b> ya están cargados. Puedes reescribirlos o añadir los tuyos, hasta un máximo de ocho.</li>
+        <li>Ajusta la <b>meta</b> de cada hábito: cuántos días de este mes te comprometes a cumplirlo. Empieza realista (20 o 25 está muy bien) — el porcentaje se calcula contra tu meta, no contra el mes entero. Cuando la alcanzas, el porcentaje se pone verde.</li>
+        <li>Cada día que cumplas el <b>mínimo</b> de un hábito, haz clic en la casilla del día. Se sella en dorado: ese es tu voto por la persona en la que te estás convirtiendo.</li>
+        <li>El tablero de arriba se calcula solo: <b>votos del mes, cumplimiento, racha actual y mejor racha</b>. No tienes que anotar nada más.</li>
+        <li>Mira la fila <b>“Tu día”</b>: si dejas dos días seguidos en blanco, la barra se pone roja. Esa es la única alarma del sistema.</li>
+        <li>Hacer más del mínimo es <b>bonus</b>, nunca obligación. Aquí se mide la repetición, no la perfección.</li>
+        <li>Se guarda <b>automáticamente</b> en este navegador. No hay botón de guardar: cierra la ventana y al volver está todo.</li>
+        <li>Antes de cada sesión, pulsa <b>“Descargar mi registro”</b> y envíame el archivo. También es tu copia de seguridad: si cambias de teléfono o de computador, con <b>“Restaurar copia”</b> recuperas todo.</li>
+      </ol>
+      <p class="howto-note"><b>La regla de oro:</b> nunca dos días seguidos en blanco. Un día fallado es un dato. El día después de fallar es el día más importante del proceso — ahí es donde se demuestra la identidad nueva.</p>
+    </div>
+  </details>
+
+  <div class="gridwrap">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+
+  <section class="compound">
+    <h2>El efecto compuesto</h2>
+    <p>Tus votos acumulados a lo largo del mes. Lo que hoy parece poco, sumado, es quien te vuelves.</p>
+    <svg id="curve" viewBox="0 0 800 120" preserveAspectRatio="none" aria-label="Votos acumulados del mes"></svg>
+  </section>
+
+  <div class="actions">
+    <button class="btn gold" id="add">+ Añadir hábito</button>
+    <button class="btn" id="print">Imprimir</button>
+    <button class="btn" id="backup">Descargar mi registro</button>
+    <button class="btn quiet" id="restore">Restaurar copia</button>
+    <button class="btn quiet" id="clear">Borrar marcas del mes</button>
+    <input type="file" id="file" accept="application/json" hidden>
+    <span class="saved" id="saved">Guardado</span>
+  </div>
+
+  <p class="tip">
+    <b>Guarda una copia de tu registro.</b> Tus marcas se guardan en este navegador y en este dispositivo.
+    <span class="warn">Si borras el historial del navegador, usas modo incógnito o cambias de teléfono o computador, se pierden.</span>
+    Pulsa <b>“Descargar mi registro”</b> al terminar cada mes y guarda ese archivo: con <b>“Restaurar copia”</b> recuperas todo cuando lo necesites.
+    Envíale también ese archivo a tu entrenadora antes de cada sesión.
+  </p>
+
+  <footer>
+    <p>“La repetición imperfecta vence a la perfección intermitente.”</p>
+    <small>Método HABITATE™ · Daniela Vivas</small>
+  </footer>
+</div>
+
+<script>
+const DEFAULT_HABITS = [
+  { nombre:'Hábito mínimo no negociable',      meta:30 },
+  { nombre:'Espejo · frase de identidad',      meta:30 },
+  { nombre:'Meditación de Reprogramación',     meta:30 },
+  { nombre:'Rutina de mañana (versión mínima)',meta:30 }
+];
+/* Acepta registros antiguos (solo texto) y los convierte al formato con meta */
+function normalizar(h){
+  if(typeof h === 'string') return { nombre:h, meta:30 };
+  return { nombre: h.nombre || '', meta: (h.meta === 0 || h.meta) ? h.meta : 30 };
+}
+const MAX_HABITS = 8;
+const $ = id => document.getElementById(id);
+
+let state = { habits: [], marks: {} };   // marks: { "habitIndex:day": true }
+let monthKey = '';
+let saveTimer = null;
+let booting = true;
+
+const today = new Date();
+const pad = n => String(n).padStart(2,'0');
+const thisMonth = `${today.getFullYear()}-${pad(today.getMonth()+1)}`;
+
+function daysInMonth(mk){
+  const [y,m] = mk.split('-').map(Number);
+  return new Date(y, m, 0).getDate();
+}
+function weekday(mk, d){
+  const [y,m] = mk.split('-').map(Number);
+  return new Date(y, m-1, d).getDay(); // 0 dom, 6 sab
+}
+function isToday(mk, d){
+  return mk === thisMonth && d === today.getDate();
+}
+function isPast(mk, d){
+  const [y,m] = mk.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return dt < t;
+}
+
+/* ---------------- almacenamiento ----------------
+   Funciona en cualquier sitio: usa el almacenamiento de Claude
+   si está disponible, y si no, el del propio navegador.        */
+const store = (function(){
+  const claude = (typeof window !== 'undefined' && window.storage) ? window.storage : null;
+  return {
+    async get(k){
+      if(claude) return await claude.get(k);
+      const v = localStorage.getItem(k);
+      if(v === null) throw new Error('no existe');
+      return { key:k, value:v };
+    },
+    async set(k, v){
+      if(claude) return await claude.set(k, v);
+      localStorage.setItem(k, v);
+      return { key:k, value:v };
+    }
+  };
+})();
+
+async function loadProfile(){
+  try{
+    const r = await store.get('habitate:profile');
+    if(r && r.value){ const p = JSON.parse(r.value); $('client').value = p.client || ''; }
+  }catch(e){ /* aún no existe */ }
+}
+async function saveProfile(){
+  try{ await store.set('habitate:profile', JSON.stringify({client: $('client').value})); }
+  catch(e){ console.error('No se pudo guardar el perfil', e); }
+}
+async function loadMonth(mk){
+  try{
+    const r = await store.get('habitate:mes:' + mk);
+    if(r && r.value){
+      const d = JSON.parse(r.value);
+      state = { habits: (d.habits && d.habits.length ? d.habits.map(normalizar)
+                                                       : DEFAULT_HABITS.map(h=>({...h}))),
+                marks: d.marks || {} };
+      return;
+    }
+  }catch(e){ /* mes nuevo */ }
+  state = { habits: DEFAULT_HABITS.map(h=>({...h})), marks: {} };
+}
+function queueSave(){
+  if(booting) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await store.set('habitate:mes:' + monthKey, JSON.stringify(state));
+      const s = $('saved'); s.classList.add('on');
+      setTimeout(()=>s.classList.remove('on'), 1400);
+    }catch(e){ console.error('No se pudo guardar', e); }
+  }, 400);
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const n = daysInMonth(monthKey);
+
+  // head
+  let h = '<th class="hcol">Hábito</th><th class="mtcol">Meta</th>';
+  for(let d=1; d<=n; d++){
+    const w = weekday(monthKey,d), cls = [ 'dcol', (w===0||w===6)?'wknd':'', isToday(monthKey,d)?'today':'' ].join(' ');
+    h += `<th class="${cls}" scope="col">${d}</th>`;
+  }
+  h += '<th class="mcol">Días</th><th class="mcol">%</th><th class="mcol">Racha</th>';
+  $('head').innerHTML = h;
+
+  // body
+  let b = '';
+  state.habits.forEach((h, hi) => {
+    b += '<tr>';
+    b += `<td class="hname"><div class="row">
+            <input value="${escapeAttr(h.nombre)}" data-h="${hi}" placeholder="Escribe tu hábito…" aria-label="Nombre del hábito ${hi+1}">
+            <button class="del" data-del="${hi}" title="Quitar hábito" aria-label="Quitar hábito">×</button>
+          </div></td>`;
+    b += `<td class="meta"><input type="number" min="0" max="${n}" value="${h.meta}" data-meta="${hi}"
+            title="Días del mes que te comprometes a cumplir este hábito" aria-label="Meta de días"></td>`;
+    let done = 0, streak = 0, best = 0;
+    for(let d=1; d<=n; d++){
+      const on = !!state.marks[hi+':'+d];
+      if(on){ done++; streak++; best = Math.max(best, streak); } else { streak = 0; }
+      const w = weekday(monthKey,d);
+      const cls = ['cell', (w===0||w===6)?'wknd':'', isToday(monthKey,d)?'today':''].join(' ');
+      b += `<td class="${cls}"><button class="vote" data-h="${hi}" data-d="${d}"
+              aria-pressed="${on}" aria-label="Día ${d}"><span>✕</span></button></td>`;
+    }
+    const pct = h.meta > 0 ? Math.round(done/h.meta*100) : 0;
+    const logrado = h.meta > 0 && done >= h.meta;
+    b += `<td class="metric">${done}</td><td class="metric pct"${logrado?' style="color:#2f6b46;font-weight:700"':''}>${pct}%</td><td class="metric">${best}</td>`;
+    b += '</tr>';
+  });
+
+  // daily rail
+  b += '<tr class="dayrow"><td class="lbl">Tu día</td><td class="lbl2"></td>';
+  const H = state.habits.length || 1;
+  for(let d=1; d<=n; d++){
+    let c = 0;
+    for(let hi=0; hi<state.habits.length; hi++) if(state.marks[hi+':'+d]) c++;
+    const ratio = c/H;
+    const blank = c===0 && isPast(monthKey,d);
+    const prevBlank = d>1 && countDay(d-1)===0 && isPast(monthKey,d-1);
+    const broke = blank && prevBlank;           // la regla rota, hecha visible
+    const cls = 'bar ' + (broke ? 'miss' : (c===0 ? 'empty' : ''));
+    const hgt = c===0 ? 3 : Math.max(5, Math.round(ratio*23));
+    const t = broke ? `Día ${d}: segundo día en blanco` : `Día ${d}: ${c} de ${H}`;
+    b += `<td><div class="${cls}" title="${t}"><i style="height:${hgt}px"></i></div></td>`;
+  }
+  b += '<td class="metric" colspan="3"></td></tr>';
+  $('body').innerHTML = b;
+
+  updateStats();
+  drawCurve();
+}
+function countDay(d){
+  let c=0; for(let hi=0; hi<state.habits.length; hi++) if(state.marks[hi+':'+d]) c++; return c;
+}
+function escapeAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function updateStats(){
+  const n = daysInMonth(monthKey);
+  const total = Object.keys(state.marks).filter(k=>state.marks[k]).length;
+  const possible = state.habits.reduce((a,h)=>a + (h.meta > 0 ? h.meta : 0), 0);
+  $('s-votes').textContent = total;
+  $('s-votes-sub').textContent = total === 0 ? 'Empieza hoy' : (total === 1 ? '1 voto acumulado' : total + ' votos acumulados');
+  $('s-pct').textContent = possible ? Math.min(100, Math.round(total/possible*100)) + '%' : '—';
+
+  // racha por días con al menos un hábito cumplido
+  let cur = 0, best = 0, run = 0;
+  for(let d=1; d<=n; d++){
+    if(countDay(d) > 0){ run++; best = Math.max(best,run); } else { run = 0; }
+    const lim = (monthKey === thisMonth) ? today.getDate() : n;
+    if(d <= lim) cur = run;
+  }
+  $('s-streak').textContent = cur;
+  $('s-streak-sub').textContent = cur === 1 ? 'día' : 'días seguidos';
+  $('s-best').textContent = best;
+}
+
+function drawCurve(){
+  const n = daysInMonth(monthKey), svg = $('curve');
+  const W = 800, H = 120;
+  let acc = 0; const pts = [];
+  for(let d=1; d<=n; d++){ acc += countDay(d); pts.push(acc); }
+  const max = Math.max(acc, 1);
+  const X = i => (i/(n-1))*W;
+  const Y = v => H - (v/max)*(H-10) - 2;
+
+  let line = '', area = `M0,${H} `;
+  pts.forEach((v,i)=>{ const x=X(i), y=Y(v); line += (i?'L':'M')+x+','+y+' '; area += `L${x},${y} `; });
+  area += `L${W},${H} Z`;
+
+  const grid = [0.25,0.5,0.75,1].map(f=>`<line x1="0" y1="${H-f*(H-10)-2}" x2="${W}" y2="${H-f*(H-10)-2}" stroke="#d8cdb8" stroke-width="1" stroke-dasharray="3 4"/>`).join('');
+  const todayMark = (monthKey===thisMonth && today.getDate()<=n)
+    ? `<line x1="${X(today.getDate()-1)}" y1="0" x2="${X(today.getDate()-1)}" y2="${H}" stroke="#9b1d2e" stroke-width="1.5"/>` : '';
+
+  svg.innerHTML = `
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8a24a" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#c8a24a" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${grid}${todayMark}
+    <path d="${area}" fill="url(#g)"/>
+    <path d="${line}" fill="none" stroke="#c8a24a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="4" y="12" font-family="system-ui,sans-serif" font-size="11" fill="#6b6b6b">${acc} votos</text>`;
+}
+
+/* ---------------- events ---------------- */
+$('body').addEventListener('click', e => {
+  const v = e.target.closest('.vote');
+  if(v){
+    const k = v.dataset.h + ':' + v.dataset.d;
+    const on = !state.marks[k];
+    if(on) state.marks[k] = true; else delete state.marks[k];
+    v.setAttribute('aria-pressed', on);
+    const sp = v.querySelector('span');
+    if(on){ sp.classList.remove('stamp'); void sp.offsetWidth; sp.classList.add('stamp'); }
+    refreshRow(+v.dataset.h);
+    updateStats(); drawCurve(); queueSave();
+    return;
+  }
+  const del = e.target.closest('.del');
+  if(del){
+    const hi = +del.dataset.del;
+    if(state.habits.length <= 1) return;
+    state.habits.splice(hi,1);
+    const nm = {};
+    Object.keys(state.marks).forEach(k=>{
+      const [h,d] = k.split(':').map(Number);
+      if(h === hi) return;
+      nm[(h > hi ? h-1 : h) + ':' + d] = true;
+    });
+    state.marks = nm;
+    render(); queueSave();
+  }
+});
+$('body').addEventListener('input', e => {
+  const t = e.target;
+  if(t.tagName !== 'INPUT') return;
+  if(t.dataset.h !== undefined){
+    state.habits[+t.dataset.h].nombre = t.value;
+    queueSave();
+  } else if(t.dataset.meta !== undefined){
+    const hi = +t.dataset.meta;
+    const v = parseInt(t.value, 10);
+    state.habits[hi].meta = isNaN(v) ? 0 : Math.max(0, Math.min(daysInMonth(monthKey), v));
+    refreshRow(hi); updateStats(); queueSave();
+  }
+});
+function refreshRow(hi){
+  const n = daysInMonth(monthKey);
+  let done=0, streak=0, best=0;
+  for(let d=1; d<=n; d++){
+    if(state.marks[hi+':'+d]){ done++; streak++; best=Math.max(best,streak); } else streak=0;
+  }
+  const row = $('body').rows[hi];
+  if(!row) return;
+  const meta = state.habits[hi].meta;
+  const cells = row.cells, L = cells.length;
+  cells[L-3].textContent = done;
+  const pc = meta > 0 ? Math.round(done/meta*100) : 0;
+  cells[L-2].textContent = pc + '%';
+  cells[L-2].style.color = (meta > 0 && done >= meta) ? '#2f6b46' : '';
+  cells[L-2].style.fontWeight = (meta > 0 && done >= meta) ? '700' : '';
+  cells[L-1].textContent = best;
+  // barra del día
+  const rail = $('body').querySelector('tr.dayrow');
+  if(rail) refreshRail(rail, n);
+}
+function refreshRail(rail, n){
+  const H = state.habits.length || 1;
+  for(let d=1; d<=n; d++){
+    const cell = rail.cells[d + 1];
+    if(!cell) continue;
+    const c = countDay(d);
+    const blank = c===0 && isPast(monthKey,d);
+    const prevBlank = d>1 && countDay(d-1)===0 && isPast(monthKey,d-1);
+    const broke = blank && prevBlank;
+    const div = cell.firstElementChild;
+    div.className = 'bar ' + (broke ? 'miss' : (c===0 ? 'empty' : ''));
+    div.firstElementChild.style.height = (c===0 ? 3 : Math.max(5, Math.round(c/H*23))) + 'px';
+    div.title = broke ? `Día ${d}: segundo día en blanco` : `Día ${d}: ${c} de ${H}`;
+  }
+}
+
+$('add').addEventListener('click', () => {
+  if(state.habits.length >= MAX_HABITS){
+    alert('Ocho hábitos es el máximo. El método funciona por profundidad, no por cantidad.');
+    return;
+  }
+  state.habits.push({ nombre:'', meta:30 });
+  render(); queueSave();
+  const rows = $('body').rows;
+  const inp = rows[rows.length-2].querySelector('input');
+  if(inp) inp.focus();
+});
+$('clear').addEventListener('click', () => {
+  if(!confirm('¿Borrar todas las marcas de este mes? Los hábitos se conservan.')) return;
+  state.marks = {};
+  render(); queueSave();
+});
+$('print').addEventListener('click', () => window.print());
+$('client').addEventListener('input', saveProfile);
+$('month').addEventListener('change', async () => {
+  booting = true;
+  monthKey = $('month').value || thisMonth;
+  await loadMonth(monthKey);
+  render();
+  booting = false;
+});
+
+
+/* ---------------- copia de seguridad ---------------- */
+async function collectAll(){
+  const out = { cliente: $('client').value, generado: new Date().toISOString(), meses: {} };
+  const [y0] = monthKey.split('-').map(Number);
+  for(let y = y0 - 1; y <= y0 + 1; y++){
+    for(let m = 1; m <= 12; m++){
+      const mk = y + '-' + pad(m);
+      try{
+        const r = await store.get('habitate:mes:' + mk);
+        if(r && r.value){
+          const d = JSON.parse(r.value);
+          if(Object.keys(d.marks || {}).length) out.meses[mk] = d;
+        }
+      }catch(e){ /* ese mes no existe */ }
+    }
+  }
+  return out;
+}
+$('backup').addEventListener('click', async () => {
+  const data = await collectAll();
+  const nombre = (data.cliente || 'cliente').trim().replace(/[^\wáéíóúñ ]/gi,'').replace(/\s+/g,'_') || 'cliente';
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `HABITATE_${nombre}_${monthKey}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('restore').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(!data.meses) throw new Error('formato');
+    if(!confirm('Esto reemplazará el registro de los meses incluidos en la copia. ¿Continuar?')) return;
+    for(const mk of Object.keys(data.meses)){
+      await store.set('habitate:mes:' + mk, JSON.stringify(data.meses[mk]));
+    }
+    if(data.cliente){ $('client').value = data.cliente; await saveProfile(); }
+    await loadMonth(monthKey);
+    render();
+    alert('Copia restaurada. Se recuperaron ' + Object.keys(data.meses).length + ' mes(es).');
+  }catch(err){
+    alert('Ese archivo no es una copia válida del tracker. Busca el archivo que empieza por HABITATE_ y termina en .json');
+  }
+  e.target.value = '';
+});
+
+/* ---------------- boot ---------------- */
+async function setupHowto(){
+  let seen = false;
+  try{
+    const r = await store.get('habitate:howto-visto');
+    seen = !!(r && r.value === '1');
+  }catch(e){ /* primera vez */ }
+  const el = $('howto');
+  if(!seen) el.open = true;
+  el.addEventListener('toggle', async () => {
+    if(!el.open){
+      try{ await store.set('habitate:howto-visto','1'); }catch(e){}
+    }
+  });
+}
+
+(async function init(){
+  $('month').value = thisMonth;
+  monthKey = thisMonth;
+  await loadProfile();
+  await loadMonth(monthKey);
+  render();
+  booting = false;
+  setupHowto();
+})();
+</script>
